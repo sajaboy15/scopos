@@ -123,6 +123,8 @@ export interface FlickySettings {
   launchAtLogin: boolean;
   /** Global shortcut that opens the panel so the user can type a question. */
   askShortcut: string;
+  /** Global shortcut that brings the step window to the front on its own. */
+  stepsShortcut: string;
   /**
    * Controls the transparent stream window:
    * - 'off'       — never shown
@@ -143,7 +145,8 @@ export interface FlickySettings {
 export const DEFAULT_SETTINGS: FlickySettings = {
   isClickyCursorEnabled: true,
   launchAtLogin: false,
-  askShortcut: 'Ctrl+Alt+X',
+  askShortcut: 'Alt+Space',
+  stepsShortcut: 'Alt+X',
   streamVisibility: 'responses',
   streamWindowBounds: null,
 
@@ -174,10 +177,13 @@ export const IPC = {
   TOGGLE_CURSOR: 'toggle-cursor',
   SET_LAUNCH_AT_LOGIN: 'set-launch-at-login',
   SET_ASK_SHORTCUT: 'set-ask-shortcut',
+  SET_STEPS_SHORTCUT: 'set-steps-shortcut',
   SET_STREAM_VISIBILITY: 'set-stream-visibility',
   SET_STREAM_WINDOW_BOUNDS: 'set-stream-window-bounds',
   SUSPEND_ASK_SHORTCUT: 'suspend-ask-shortcut',
   RESUME_ASK_SHORTCUT: 'resume-ask-shortcut',
+  SUSPEND_STEPS_SHORTCUT: 'suspend-steps-shortcut',
+  RESUME_STEPS_SHORTCUT: 'resume-steps-shortcut',
   GET_SETTINGS: 'get-settings',
   GET_PERMISSIONS: 'get-permissions',
   REQUEST_PERMISSION: 'request-permission',

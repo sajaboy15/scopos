@@ -150,7 +150,14 @@ export function createStreamWindow(
     transparent: true,
     alwaysOnTop: true,
     hasShadow: false,
-    focusable: true,
+    // Non-activating: clicks on Next/Stop still work (Electron still
+    // delivers mouse events normally), but the window never becomes the
+    // OS-focused window. Without this, clicking Next steals activation
+    // from whatever app the user is in — and since most dropdown/menu
+    // widgets close themselves on blur, a menu open in that app would
+    // slam shut the moment the click landed, regardless of what was
+    // actually clicked.
+    focusable: false,
     title: 'Flicky Stream',
     webPreferences: {
       preload: getPreloadPath(),
@@ -160,7 +167,10 @@ export function createStreamWindow(
     },
   });
 
-  win.setAlwaysOnTop(true, 'floating');
+  // Same tier as the pointer overlay — stays above normal app windows and
+  // browser tabs even when they're focused, since the whole point of the
+  // step window is to stay visible while the user works in another app.
+  win.setAlwaysOnTop(true, 'screen-saver');
   win.setVisibleOnAllWorkspaces(true, { visibleOnFullScreen: true });
 
   loadPage(win, 'stream');

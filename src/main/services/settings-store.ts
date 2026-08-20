@@ -13,6 +13,7 @@ export interface StoredSettings {
   isClickyCursorEnabled: boolean;
   launchAtLogin: boolean;
   askShortcut: string;
+  stepsShortcut: string;
   streamVisibility: StreamVisibility;
   streamWindowBounds: StreamWindowBounds | null;
 
@@ -22,7 +23,8 @@ export interface StoredSettings {
 const DEFAULTS: StoredSettings = {
   isClickyCursorEnabled: true,
   launchAtLogin: false,
-  askShortcut: 'Ctrl+Alt+X',
+  askShortcut: 'Alt+Space',
+  stepsShortcut: 'Alt+X',
   streamVisibility: 'responses',
   streamWindowBounds: null,
 

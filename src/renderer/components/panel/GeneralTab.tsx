@@ -26,6 +26,7 @@ function formatRelative(ts: number | null): string {
 
 export function GeneralTab({ settings, memory }: GeneralTabProps) {
   const [editingShortcut, setEditingShortcut] = useState(false);
+  const [editingStepsShortcut, setEditingStepsShortcut] = useState(false);
   const [isCompacting, setIsCompacting] = useState(false);
   const [compactStatus, setCompactStatus] = useState<
     { kind: 'success' | 'error'; message: string } | null
@@ -60,6 +61,7 @@ export function GeneralTab({ settings, memory }: GeneralTabProps) {
     pct < 60 ? 'var(--fl-ok)' : pct < 85 ? 'var(--fl-warn)' : 'var(--fl-danger)';
 
   const shortcutKeys = settings.askShortcut.split('+').filter(Boolean);
+  const stepsShortcutKeys = settings.stepsShortcut.split('+').filter(Boolean);
 
   return (
     <>
@@ -82,6 +84,8 @@ export function GeneralTab({ settings, memory }: GeneralTabProps) {
                 setEditingShortcut(false);
               }}
               onCancel={() => setEditingShortcut(false)}
+              onSuspend={() => window.flicky.suspendAskShortcut()}
+              onResume={() => window.flicky.resumeAskShortcut()}
             />
           ) : (
             <div className="shortcut-edit">
@@ -91,6 +95,32 @@ export function GeneralTab({ settings, memory }: GeneralTabProps) {
                 ))}
               </div>
               <span className="rec" onClick={() => setEditingShortcut(true)}>edit</span>
+            </div>
+          )}
+        </div>
+        <div className="row">
+          <div className="row-main">
+            <div className="row-t">Show steps</div>
+            <div className="row-s">bring the step window to the front on its own, separate from the panel</div>
+          </div>
+          {editingStepsShortcut ? (
+            <ShortcutCapture
+              onSave={(accel) => {
+                window.flicky.setStepsShortcut(accel);
+                setEditingStepsShortcut(false);
+              }}
+              onCancel={() => setEditingStepsShortcut(false)}
+              onSuspend={() => window.flicky.suspendStepsShortcut()}
+              onResume={() => window.flicky.resumeStepsShortcut()}
+            />
+          ) : (
+            <div className="shortcut-edit">
+              <div className="keys">
+                {stepsShortcutKeys.map((k, i) => (
+                  <kbd key={`${k}-${i}`}>{k}</kbd>
+                ))}
+              </div>
+              <span className="rec" onClick={() => setEditingStepsShortcut(true)}>edit</span>
             </div>
           )}
         </div>

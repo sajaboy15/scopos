@@ -44,6 +44,9 @@ const api = {
   setAskShortcut: (accel: string): void => ipcRenderer.send(IPC.SET_ASK_SHORTCUT, accel),
   suspendAskShortcut: (): void => ipcRenderer.send(IPC.SUSPEND_ASK_SHORTCUT),
   resumeAskShortcut: (): void => ipcRenderer.send(IPC.RESUME_ASK_SHORTCUT),
+  setStepsShortcut: (accel: string): void => ipcRenderer.send(IPC.SET_STEPS_SHORTCUT, accel),
+  suspendStepsShortcut: (): void => ipcRenderer.send(IPC.SUSPEND_STEPS_SHORTCUT),
+  resumeStepsShortcut: (): void => ipcRenderer.send(IPC.RESUME_STEPS_SHORTCUT),
 
   // ── Asking / tutorial ──────────────────────────────────────────────
   sendMessage: (text: string): void => ipcRenderer.send(IPC.SEND_MESSAGE, text),

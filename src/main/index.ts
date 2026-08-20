@@ -179,13 +179,11 @@ app.whenReady().then(() => {
     const settings = companion.getSettings();
     streamWindow = createStreamWindow(settings.streamWindowBounds);
     streamWindow.on('close', (e) => {
-      // Don't let the user actually close the stream — just hide it and
-      // flip the setting off so the toggle in General reflects reality.
-      if (!isAppQuitting) {
-        e.preventDefault();
-        streamWindow?.hide();
-        companion.setStreamVisibility('off');
-      }
+      // Belt-and-braces: the window is non-activating (see windows.ts)
+      // so it shouldn't be able to receive a native close request in the
+      // first place, but if something still reaches this, only Alt+X is
+      // allowed to hide the window — swallow it rather than closing.
+      if (!isAppQuitting) e.preventDefault();
     });
     streamWindow.on('moved', persistStreamBounds);
     streamWindow.on('resized', persistStreamBounds);
@@ -207,49 +205,94 @@ app.whenReady().then(() => {
   const askHandler = () => {
     if (panelWindow && !panelWindow.isDestroyed() && panelWindow.isVisible()) {
       panelWindow.focus();
-      return;
+    } else {
+      togglePanel();
     }
-    togglePanel();
+    // The step window is alwaysOnTop but non-activating (showInactive), so
+    // its z-order can still fall behind whatever the user was just working
+    // in (browser tabs, another app). Raise it every time the shortcut
+    // fires so it comes forward together with the panel instead of
+    // silently staying buried.
+    if (streamWindow && !streamWindow.isDestroyed() && streamWindow.isVisible()) {
+      streamWindow.moveTop();
+    }
   };
 
-  function registerAskShortcut(accelerator: string): boolean {
-    const previous = currentShortcut;
-    try {
-      if (previous) globalShortcut.unregister(previous);
-      const ok = globalShortcut.register(accelerator, askHandler);
-      if (ok) {
-        currentShortcut = accelerator;
-        return true;
-      }
-    } catch (err) {
-      console.error('[Flicky] shortcut register failed:', err);
-    }
-    // Failure path: always try to restore the last-known-good binding so
-    // the user isn't left without any shortcut at all, even when the
-    // failing register call used the same accelerator as before.
-    if (previous) {
+  // Generic register/unregister helper shared by the panel and the step
+  // window's own shortcut — each keeps its own current-accelerator slot
+  // and handler, but the register/rollback logic is identical.
+  function makeShortcutRegistrar(handler: () => void) {
+    let current = '';
+    function register(accelerator: string): boolean {
+      const previous = current;
       try {
-        globalShortcut.register(previous, askHandler);
-        currentShortcut = previous;
+        if (previous) globalShortcut.unregister(previous);
+        const ok = globalShortcut.register(accelerator, handler);
+        if (ok) {
+          current = accelerator;
+          return true;
+        }
       } catch (err) {
-        console.error('[Flicky] shortcut rollback failed:', err);
-        currentShortcut = '';
+        console.error('[Flicky] shortcut register failed:', err);
+      }
+      // Failure path: always try to restore the last-known-good binding so
+      // the user isn't left without any shortcut at all, even when the
+      // failing register call used the same accelerator as before.
+      if (previous) {
+        try {
+          globalShortcut.register(previous, handler);
+          current = previous;
+        } catch (err) {
+          console.error('[Flicky] shortcut rollback failed:', err);
+          current = '';
+        }
+      }
+      return false;
+    }
+    function unregister(): void {
+      if (current) {
+        try { globalShortcut.unregister(current); } catch { /* no-op */ }
       }
     }
-    return false;
+    return { register, unregister };
   }
 
+  const askShortcutReg = makeShortcutRegistrar(askHandler);
   registerAskShortcut(companion.getSettings().askShortcut);
   companion.setShortcutReRegister(registerAskShortcut);
+  function registerAskShortcut(accelerator: string): boolean {
+    return askShortcutReg.register(accelerator);
+  }
 
-  ipcMain.on(IPC.SUSPEND_ASK_SHORTCUT, () => {
-    if (currentShortcut) {
-      try { globalShortcut.unregister(currentShortcut); } catch { /* no-op */ }
+  ipcMain.on(IPC.SUSPEND_ASK_SHORTCUT, () => askShortcutReg.unregister());
+  ipcMain.on(IPC.RESUME_ASK_SHORTCUT, () => registerAskShortcut(companion.getSettings().askShortcut));
+
+  // Steps shortcut: an independent toggle for the step window alone, so
+  // it can be brought forward (or put away) without touching the panel —
+  // the two windows occupy separate spaces and shouldn't be tied to one key.
+  const stepsHandler = () => {
+    if (!streamWindow || streamWindow.isDestroyed()) return;
+    // Respect an explicit "never show" setting rather than overriding it.
+    if (companion.getSettings().streamVisibility === 'off') return;
+    // Toggle on visibility alone, not focus — the user clicking into the
+    // app they're being walked through (to actually perform the step)
+    // takes focus away from this window without hiding it, and Alt+X
+    // pressed after that should still close it rather than re-show it.
+    if (streamWindow.isVisible()) {
+      streamWindow.hide();
+    } else {
+      showSteps();
     }
-  });
-  ipcMain.on(IPC.RESUME_ASK_SHORTCUT, () => {
-    registerAskShortcut(companion.getSettings().askShortcut);
-  });
+  };
+  const stepsShortcutReg = makeShortcutRegistrar(stepsHandler);
+  registerStepsShortcut(companion.getSettings().stepsShortcut);
+  companion.setStepsShortcutReRegister(registerStepsShortcut);
+  function registerStepsShortcut(accelerator: string): boolean {
+    return stepsShortcutReg.register(accelerator);
+  }
+
+  ipcMain.on(IPC.SUSPEND_STEPS_SHORTCUT, () => stepsShortcutReg.unregister());
+  ipcMain.on(IPC.RESUME_STEPS_SHORTCUT, () => registerStepsShortcut(companion.getSettings().stepsShortcut));
 
   // ── IPC Handlers ───────────────────────────────────────────────────
 
@@ -264,6 +307,7 @@ app.whenReady().then(() => {
   ipcMain.on(IPC.TOGGLE_CURSOR, (_e, enabled) => companion.toggleCursor(enabled));
   ipcMain.on(IPC.SET_LAUNCH_AT_LOGIN, (_e, enabled) => companion.setLaunchAtLogin(enabled));
   ipcMain.on(IPC.SET_ASK_SHORTCUT, (_e, accel: string) => companion.setAskShortcut(accel));
+  ipcMain.on(IPC.SET_STEPS_SHORTCUT, (_e, accel: string) => companion.setStepsShortcut(accel));
   ipcMain.on(IPC.SET_STREAM_VISIBILITY, (_e, v: StreamVisibility) => companion.setStreamVisibility(v));
   ipcMain.on(IPC.SET_STREAM_WINDOW_BOUNDS, (_e, b: StreamWindowBounds) => companion.setStreamWindowBounds(b));
   ipcMain.on(IPC.REQUEST_PERMISSION, (_e, kind) => companion.requestPermission(kind));
@@ -364,14 +408,30 @@ function applyOverlayVisibility(enabled: boolean): void {
 }
 
 /**
- * Show or hide the stream window based on the current visibility
- * setting. 'responses' mode is refined further by updateStreamForActivity
- * which flicks it on while a tutorial is being fetched or shown.
+ * Show the step window and pin it to the front. Used everywhere the
+ * window needs to appear so it always ends up above whatever else is on
+ * screen, not just visible.
+ *
+ * Always non-activating (the window is `focusable: false` — see
+ * windows.ts) — there's no "show and focus" variant, since focusing it
+ * is exactly what we don't want.
+ */
+function showSteps(): void {
+  if (!streamWindow || streamWindow.isDestroyed()) return;
+  streamWindow.showInactive();
+  streamWindow.moveTop();
+}
+
+/**
+ * Apply the current visibility setting. 'responses' mode is refined
+ * further by updateStreamForActivity, which shows the window once a
+ * tutorial starts. Note there is no hide branch here beyond 'off' —
+ * once shown, only Alt+X (stepsHandler) is allowed to hide this window.
  */
 function applyStreamVisibility(v: StreamVisibility): void {
   if (!streamWindow || streamWindow.isDestroyed()) return;
   if (v === 'always') {
-    streamWindow.showInactive();
+    showSteps();
   } else if (v === 'off') {
     streamWindow.hide();
   } else {
@@ -385,12 +445,11 @@ function updateStreamForActivity(): void {
   if (!streamWindow || streamWindow.isDestroyed()) return;
   const v = companion.getSettings().streamVisibility;
   if (v === 'off') return;
-  // 'always' still needs re-showing here: the pre-capture hook hides the
-  // window for the screenshot, and this is what brings it back.
+  // Reveals the window when there's something to show; deliberately
+  // never hides it when activity ends — that's Alt+X's job alone, not
+  // an automatic reaction to the assistant going idle.
   if (v === 'always' || isAssistantActive) {
-    streamWindow.showInactive();
-  } else {
-    streamWindow.hide();
+    showSteps();
   }
 }
 

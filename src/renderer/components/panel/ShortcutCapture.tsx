@@ -3,6 +3,9 @@ import { useEffect, useState } from 'react';
 interface ShortcutCaptureProps {
   onSave: (accelerator: string) => void;
   onCancel: () => void;
+  /** Unregister the global shortcut this capture is replacing, and re-register it on unmount. */
+  onSuspend: () => void;
+  onResume: () => void;
 }
 
 const MODIFIER_KEYS = new Set(['Control', 'Alt', 'Shift', 'Meta', 'OS', 'ContextMenu']);
@@ -31,15 +34,15 @@ function normalizeKey(key: string): string | null {
  * A combo preview builds as the user holds modifiers and presses a
  * non-modifier key. Save commits; Cancel reverts.
  */
-export function ShortcutCapture({ onSave, onCancel }: ShortcutCaptureProps) {
+export function ShortcutCapture({ onSave, onCancel, onSuspend, onResume }: ShortcutCaptureProps) {
   const [preview, setPreview] = useState<string[]>([]);
   const [hasValid, setHasValid] = useState(false);
 
   // Suspend the global shortcut while capturing so keys reach the renderer.
   useEffect(() => {
-    window.flicky.suspendAskShortcut();
+    onSuspend();
     return () => {
-      window.flicky.resumeAskShortcut();
+      onResume();
     };
   }, []);
 

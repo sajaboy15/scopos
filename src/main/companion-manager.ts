@@ -46,6 +46,7 @@ export class CompanionManager {
 
   private lastScreenshots: ScreenCapture[] = [];
   private reRegisterShortcut: ((accel: string) => boolean) | null = null;
+  private reRegisterStepsShortcut: ((accel: string) => boolean) | null = null;
 
   /** The tutorial currently on screen, or null when nothing is running. */
   private tutorial: TutorialState | null = null;
@@ -99,6 +100,10 @@ export class CompanionManager {
     this.reRegisterShortcut = fn;
   }
 
+  setStepsShortcutReRegister(fn: (accel: string) => boolean): void {
+    this.reRegisterStepsShortcut = fn;
+  }
+
   setAskShortcut(accelerator: string): void {
     const previous = settingsStore.get('askShortcut');
     if (!this.reRegisterShortcut) {
@@ -112,6 +117,23 @@ export class CompanionManager {
     } else {
       console.warn('[Flicky] Failed to register shortcut', accelerator, '— reverting to', previous);
       this.reRegisterShortcut(previous);
+    }
+    this.emitSettings();
+  }
+
+  setStepsShortcut(accelerator: string): void {
+    const previous = settingsStore.get('stepsShortcut');
+    if (!this.reRegisterStepsShortcut) {
+      settingsStore.set('stepsShortcut', accelerator);
+      this.emitSettings();
+      return;
+    }
+    const ok = this.reRegisterStepsShortcut(accelerator);
+    if (ok) {
+      settingsStore.set('stepsShortcut', accelerator);
+    } else {
+      console.warn('[Flicky] Failed to register shortcut', accelerator, '— reverting to', previous);
+      this.reRegisterStepsShortcut(previous);
     }
     this.emitSettings();
   }
