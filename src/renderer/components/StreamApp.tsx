@@ -60,7 +60,7 @@ export function StreamApp() {
     <div className="stream-root">
       <div className="stream-head">
         <span className="title">
-          {step ? `Step ${tutorial!.index + 1} of ${total}` : 'Flicky'}
+          {step ? `Step ${tutorial!.index + 1} of ${total}` : 'Scopos'}
         </span>
         {step && (
           <button
@@ -89,7 +89,7 @@ export function StreamApp() {
           <div className="stream-empty">Looking at your screen…</div>
         ) : (
           <div className="stream-empty">
-            Ask a question in the Flicky panel and the steps will appear here.
+            Ask a question in the Scopos panel and the steps will appear here.
           </div>
         )}
       </div>

@@ -38,7 +38,7 @@ export function createPanelWindow(): BrowserWindow {
     skipTaskbar: false,
     transparent: false,
     backgroundColor: '#0f0f11',
-    title: 'Flicky',
+    title: 'Scopos',
     webPreferences: {
       preload: getPreloadPath(),
       contextIsolation: true,
@@ -158,7 +158,7 @@ export function createStreamWindow(
     // slam shut the moment the click landed, regardless of what was
     // actually clicked.
     focusable: false,
-    title: 'Flicky Stream',
+    title: 'Scopos Stream',
     webPreferences: {
       preload: getPreloadPath(),
       contextIsolation: true,

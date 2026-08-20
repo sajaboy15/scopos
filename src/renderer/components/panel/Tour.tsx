@@ -10,7 +10,7 @@ export function Tour({ shortcut, onNavigate }: TourProps) {
     <section className="tour">
       <header className="tour-head">
         <div>
-          <h2 className="tour-heading">How Flicky works</h2>
+          <h2 className="tour-heading">How Scopos works</h2>
           <p className="tour-sub">Four things to know. Takes about thirty seconds.</p>
         </div>
       </header>
@@ -28,7 +28,7 @@ export function Tour({ shortcut, onNavigate }: TourProps) {
                   {i < keys.length - 1 && <span className="plus">+</span>}
                 </span>
               ))}{' '}
-              from anywhere to bring up Flicky, then ask what you need to do — &quot;how do I log this
+              from anywhere to bring up Scopos, then ask what you need to do — &quot;how do I log this
               call&quot;, &quot;where do I set the deal stage&quot;.
             </p>
           </div>
@@ -37,7 +37,7 @@ export function Tour({ shortcut, onNavigate }: TourProps) {
         <li className="tour-step">
           <div className="tour-num">02</div>
           <div className="tour-body">
-            <h3>Flicky sees your screen.</h3>
+            <h3>Scopos sees your screen.</h3>
             <p>
               A screenshot of every display is captured with each question, so answers reference the
               actual CRM, ticket queue, or portal in front of you — not a generic manual.

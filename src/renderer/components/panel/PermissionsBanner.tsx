@@ -6,7 +6,7 @@ const ROWS: Array<{ kind: 'screen'; label: string; reason: string }> = [
   {
     kind: 'screen',
     label: 'Screen Recording',
-    reason: 'so Flicky can see your screen and point at things',
+    reason: 'so Scopos can see your screen and point at things',
   },
 ];
 
@@ -29,9 +29,9 @@ export function PermissionsBanner() {
   return (
     <div className="perm-banner">
       <div className="perm-banner-head">
-        <span className="perm-banner-title">Flicky needs a permission</span>
+        <span className="perm-banner-title">Scopos needs a permission</span>
         <span className="perm-banner-sub">
-          macOS controls access per-app. Without this, Flicky can&apos;t see your screen.
+          macOS controls access per-app. Without this, Scopos can&apos;t see your screen.
         </span>
       </div>
       <div className="perm-banner-rows">

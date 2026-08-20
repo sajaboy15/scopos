@@ -12,7 +12,7 @@ export function AssistantTab({ settings }: AssistantTabProps) {
         Assistant<em>.</em>
       </h1>
       <p className="main-lead">
-        Flicky reads your screen through Claude. One key is all it needs.
+        Scopos reads your screen through Claude. One key is all it needs.
       </p>
 
       <div className="section">

@@ -26,7 +26,7 @@ export function HomeTab({ assistantState, settings, memory, onNavigate }: HomeTa
       </h1>
       <p className="main-lead">
         {ready
-          ? 'Ask what to do next in any work system and Flicky walks you through it, one step at a time.'
+          ? 'Ask what to do next in any work system and Scopos walks you through it, one step at a time.'
           : 'Add your Claude API key to get started.'}
       </p>
 
@@ -38,7 +38,7 @@ export function HomeTab({ assistantState, settings, memory, onNavigate }: HomeTa
               {shortcutKeys.map((k, i) => (
                 <kbd key={`${k}-${i}`}>{k}</kbd>
               ))}{' '}
-              to open Flicky, then type your question
+              to open Scopos, then type your question
             </div>
           ) : (
             <div className="home-ptt blocked">add the Claude API key to start asking</div>

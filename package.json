@@ -4,7 +4,7 @@
   "description": "Cross-platform onboarding assistant — screen-aware, walks you through work systems one step at a time",
   "main": "dist/main/main/index.js",
   "author": {
-    "name": "Flicky Contributors",
+    "name": "Scopos Contributors",
     "email": "noreply@flicky.app"
   },
   "license": "MIT",
@@ -47,7 +47,7 @@
   },
   "build": {
     "appId": "com.flicky.app",
-    "productName": "Flicky",
+    "productName": "Scopos",
     "directories": {
       "output": "release",
       "buildResources": "assets"
@@ -69,7 +69,7 @@
       "entitlements": "assets/entitlements.mac.plist",
       "entitlementsInherit": "assets/entitlements.mac.plist",
       "extendInfo": {
-        "NSScreenCaptureUsageDescription": "Flicky captures your screen to provide context-aware AI assistance."
+        "NSScreenCaptureUsageDescription": "Scopos captures your screen to provide context-aware AI assistance."
       }
     },
     "win": {

@@ -74,7 +74,7 @@ export function GeneralTab({ settings, memory }: GeneralTabProps) {
         <div className="section-title" style={{ marginBottom: 10 }}>Shortcut</div>
         <div className="row">
           <div className="row-main">
-            <div className="row-t">Open Flicky</div>
+            <div className="row-t">Open Scopos</div>
             <div className="row-s">bring up the panel from anywhere to ask a question</div>
           </div>
           {editingShortcut ? (
@@ -129,7 +129,7 @@ export function GeneralTab({ settings, memory }: GeneralTabProps) {
       <div className="section">
         <div className="section-title">Memory</div>
         <p className="section-hint" style={{ margin: '6px 0 14px' }}>
-          Flicky auto-compacts older messages into a summary near the {formatTokens(budget)} cap so a
+          Scopos auto-compacts older messages into a summary near the {formatTokens(budget)} cap so a
           session can run all day.
         </p>
         <div className="context-bar">
@@ -187,7 +187,7 @@ export function GeneralTab({ settings, memory }: GeneralTabProps) {
         <div className="row">
           <div className="row-main">
             <div className="row-t">Launch at login</div>
-            <div className="row-s">open Flicky when you sign in</div>
+            <div className="row-s">open Scopos when you sign in</div>
           </div>
           <button
             className={`toggle ${settings.launchAtLogin ? 'on' : ''}`}

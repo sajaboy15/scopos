@@ -1,13 +1,13 @@
-# Flicky
+# Scopos
 
 A voice-driven, screen-aware AI companion that lives in the corner of your screen. Hold a hotkey, talk to it, and a little blue cursor flies across your display to point at whatever it's referring to.
 
 > **Inspired by [Clicky](https://www.clicky.so/)** by [Farza](https://github.com/farzaa) ([github.com/farzaa/clicky](https://github.com/farzaa/clicky)).
-> Clicky is the original idea — a macOS-only Swift app. Flicky is an independent reimagining built from scratch in Electron so the same experience can run on **Windows, macOS, and Linux**. All credit for the original concept, the pointing-cursor interaction, and the "vibe" goes to Farza. If you're on a Mac, go check out the original — it's great.
+> Clicky is the original idea — a macOS-only Swift app. Scopos is an independent reimagining built from scratch in Electron so the same experience can run on **Windows, macOS, and Linux**. All credit for the original concept, the pointing-cursor interaction, and the "vibe" goes to Farza. If you're on a Mac, go check out the original — it's great.
 
 ---
 
-## What Flicky adds on top of the original idea
+## What Scopos adds on top of the original idea
 
 - **Cross-platform** — Windows, macOS, and Linux from a single Electron codebase.
 - **A second reasoning provider** — pick between **Anthropic Claude** (Opus / Sonnet 4.6) and **OpenAI** (GPT-5, GPT-5 mini, GPT-4o) on the fly.
@@ -64,4 +64,4 @@ Add them in the panel under **Mind**, **Voice**, and **Ear**. Keys are stored lo
 
 MIT — see [LICENSE](LICENSE).
 
-The original Clicky project is the intellectual seed for this work; Flicky is an independent implementation and does not bundle or redistribute Clicky's source. If you like what's here, please also star [Farza's repo](https://github.com/farzaa/clicky).
+The original Clicky project is the intellectual seed for this work; Scopos is an independent implementation and does not bundle or redistribute Clicky's source. If you like what's here, please also star [Farza's repo](https://github.com/farzaa/clicky).

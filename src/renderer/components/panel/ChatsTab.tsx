@@ -115,7 +115,7 @@ export function ChatsTab({ assistantState }: ChatsTabProps) {
             <div className="chat-empty-icon">F</div>
             <div className="chat-empty-t">Nothing asked yet</div>
             <div className="chat-empty-s">
-              Open the system you&apos;re learning, then ask what to do — Flicky reads the screen and
+              Open the system you&apos;re learning, then ask what to do — Scopos reads the screen and
               walks you through it.
             </div>
           </div>

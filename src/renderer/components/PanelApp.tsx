@@ -52,7 +52,7 @@ export function PanelApp() {
           <div className="sidebar-logo">
             <CursorIcon size={34} />
           </div>
-          <div className="sidebar-title">Flicky</div>
+          <div className="sidebar-title">Scopos</div>
         </div>
 
         <nav className="nav">

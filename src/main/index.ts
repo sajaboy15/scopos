@@ -134,7 +134,13 @@ app.whenReady().then(() => {
         panelWindow.focus();
       }
     },
-    onElementDetected: (el) => sendToOverlays(IPC.ELEMENT_DETECTED, el),
+    onElementDetected: (el) => {
+      sendToOverlays(IPC.ELEMENT_DETECTED, el);
+      // A fresh pointing target is exactly when the arrow has to be
+      // visible — re-assert it on top in case the step window (or
+      // anything else in our topmost group) was raised more recently.
+      if (el) raiseOverlaysAboveEverything();
+    },
     onSettingsChanged: (s) => sendToPanel(IPC.SETTINGS_CHANGED, s),
     onMemoryStatsChanged: (stats) => sendToPanel(IPC.MEMORY_STATS, stats),
     onChatEntryAdded: (entry) => sendToPanel(IPC.CHAT_ENTRY_ADDED, entry),
@@ -156,7 +162,7 @@ app.whenReady().then(() => {
 
   // Create tray
   tray = new Tray(createTrayIcon());
-  tray.setToolTip('Flicky');
+  tray.setToolTip('Scopos');
 
   tray.on('click', () => togglePanel());
   tray.on('double-click', () => togglePanel());
@@ -165,7 +171,7 @@ app.whenReady().then(() => {
     Menu.buildFromTemplate([
       { label: 'Show Panel', click: () => togglePanel() },
       { type: 'separator' },
-      { label: 'Quit Flicky', click: () => app.quit() },
+      { label: 'Quit Scopos', click: () => app.quit() },
     ]),
   );
 
@@ -215,6 +221,7 @@ app.whenReady().then(() => {
     // silently staying buried.
     if (streamWindow && !streamWindow.isDestroyed() && streamWindow.isVisible()) {
       streamWindow.moveTop();
+      raiseOverlaysAboveEverything();
     }
   };
 
@@ -408,6 +415,22 @@ function applyOverlayVisibility(enabled: boolean): void {
 }
 
 /**
+ * Re-assert the pointer overlay as the topmost of our own always-on-top
+ * windows. On Windows, the `level` argument to setAlwaysOnTop is a
+ * macOS-only concept — every always-on-top window there is just flatly
+ * "topmost", and which one actually renders on top of the others is
+ * decided purely by whichever was raised (moveTop) most recently. So
+ * every time the step window gets raised, the overlay has to be raised
+ * again right after it, or the arrow — and whatever it's pointing at —
+ * can end up hidden underneath the step window.
+ */
+function raiseOverlaysAboveEverything(): void {
+  for (const win of overlayWindows) {
+    if (!win.isDestroyed()) win.moveTop();
+  }
+}
+
+/**
  * Show the step window and pin it to the front. Used everywhere the
  * window needs to appear so it always ends up above whatever else is on
  * screen, not just visible.
@@ -420,6 +443,7 @@ function showSteps(): void {
   if (!streamWindow || streamWindow.isDestroyed()) return;
   streamWindow.showInactive();
   streamWindow.moveTop();
+  raiseOverlaysAboveEverything();
 }
 
 /**
