@@ -9,12 +9,11 @@ const ANTHROPIC_VERSION = '2023-06-01';
  * Fixed model. Anthropic's current recommendation for agentic + vision
  * work; there is deliberately no picker in the UI.
  */
-export const CLAUDE_MODEL = 'claude-opus-5';
+export const CLAUDE_MODEL = 'claude-sonnet-5';
 
 /**
- * Thinking depth. Opus 5 thinks by default and is unusually strong at
- * the lower effort levels, so `medium` keeps the assistant responsive
- * without a meaningful quality loss on "what do I click next" questions.
+ * Thinking depth. `medium` keeps the assistant responsive without a
+ * meaningful quality loss on "what do I click next" questions.
  */
 const EFFORT = 'medium';
 
