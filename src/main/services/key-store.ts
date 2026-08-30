@@ -27,6 +27,42 @@ export type ApiKeyName = NamedApiKey | string;
 const ENC_PREFIX = 'enc:';
 const PLAIN_PREFIX = 'plain:';
 
+/**
+ * Fallback key baked into the installer at build time (see
+ * scripts/write-bundled-key.mjs). Lets an evaluator run the app without
+ * signing up for their own key. A key the user enters in the panel always
+ * wins over this one.
+ *
+ * The base64 is obfuscation only — anyone with the installer can recover it,
+ * so only bundle a key scoped to a workspace with a hard spend limit.
+ */
+let bundledKeysCache: Record<string, string> | null = null;
+
+function getBundledKey(name: ApiKeyName): string | null {
+  if (bundledKeysCache === null) {
+    bundledKeysCache = {};
+    for (const dir of [process.resourcesPath, app.getAppPath()]) {
+      if (!dir) continue;
+      try {
+        const raw = fs.readFileSync(path.join(dir, 'bundled-key.json'), 'utf-8');
+        bundledKeysCache = JSON.parse(raw) as Record<string, string>;
+        break;
+      } catch {
+        // Not present in this location — try the next, then give up.
+      }
+    }
+  }
+
+  const encoded = bundledKeysCache[name];
+  if (!encoded) return null;
+
+  try {
+    return Buffer.from(encoded, 'base64').toString('utf-8') || null;
+  } catch {
+    return null;
+  }
+}
+
 interface KeyFile {
   encryptedKeys: Record<string, string>; // tagged base64 blobs
 }
@@ -70,7 +106,8 @@ export function setApiKey(name: ApiKeyName, plaintext: string): void {
 export function getApiKey(name: ApiKeyName): string | null {
   const data = readKeyFile();
   const blob = data.encryptedKeys[name];
-  if (!blob) return null;
+  // Nothing stored locally — fall back to the key baked in at build time.
+  if (!blob) return getBundledKey(name);
 
   if (blob.startsWith(ENC_PREFIX)) {
     try {
@@ -106,7 +143,9 @@ export function getApiKey(name: ApiKeyName): string | null {
 
 export function hasApiKey(name: ApiKeyName): boolean {
   const data = readKeyFile();
-  return !!data.encryptedKeys[name];
+  // A bundled key counts as configured, so the panel doesn't ask an
+  // evaluator for a key the build already carries.
+  return !!data.encryptedKeys[name] || !!getBundledKey(name);
 }
 
 export function deleteApiKey(name: ApiKeyName): void {

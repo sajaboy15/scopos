@@ -13,6 +13,7 @@
     "dev:main": "tsc -p tsconfig.main.json --watch",
     "dev:renderer": "vite dev",
     "build": "npm run build:main && npm run build:renderer",
+    "build:key": "node scripts/write-bundled-key.mjs",
     "build:main": "tsc -p tsconfig.main.json",
     "build:renderer": "vite build",
     "start": "VITE_DEV_SERVER=1 electron dist/main/main/index.js",
@@ -20,7 +21,7 @@
     "lint": "eslint src --ext .ts,.tsx",
     "typecheck": "tsc -p tsconfig.main.json --noEmit && tsc -p tsconfig.renderer.json --noEmit",
     "package": "npm run build && electron-builder",
-    "package:win": "npm run build && electron-builder --win",
+    "package:win": "npm run build:key && npm run build && electron-builder --win",
     "package:mac": "npm run build && electron-builder --mac",
     "package:linux": "npm run build && electron-builder --linux",
     "postinstall": "electron-builder install-app-deps"
@@ -55,6 +56,9 @@
     "files": [
       "dist/**/*",
       "assets/**/*"
+    ],
+    "extraResources": [
+      { "from": "build-resources/bundled-key.json", "to": "bundled-key.json" }
     ],
     "mac": {
       "category": "public.app-category.productivity",

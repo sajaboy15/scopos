@@ -7,6 +7,9 @@ release/
 Thumbs.db
 *.log
 
+# Build-time API key baked into the installer — NEVER commit
+build-resources/
+
 # Local-only files — never commit
 CLAUDE.md
 .changelog/
