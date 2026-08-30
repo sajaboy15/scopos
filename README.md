@@ -7,6 +7,21 @@ A screen-aware onboarding assistant that lives in the corner of your screen. Typ
 
 ---
 
+## Download
+
+### [⬇ Download Scopos for Windows](https://github.com/sajaboy15/scopos/releases/latest)
+
+Grab `Scopos Setup <version>.exe` from the latest release, run it, and click through the installer. It puts a shortcut on your desktop and in the Start menu. Nothing else to install — no Node, no build step.
+
+Two things to expect on a fresh machine:
+
+- **Windows will warn you.** The installer isn't code-signed, so SmartScreen shows *"Windows protected your PC"*. Click **More info → Run anyway**.
+- **You'll need an Anthropic API key** before the app can answer anything — that's the next section, and it takes about a minute.
+
+Updating is the same flow: download the newer installer and run it over the top. Your settings and key are kept.
+
+---
+
 ## Start here: add your Anthropic API key
 
 **Scopos does nothing until you give it a key.** The whole app is a thin shell around one Anthropic API call: it screenshots your screen, sends the image plus your question to Claude, and turns the reply into on-screen steps. There is no Scopos server in the middle and no bundled account — the key is what pays for those calls, and it's yours.
