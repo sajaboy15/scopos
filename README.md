@@ -7,6 +7,46 @@ A screen-aware onboarding assistant that lives in the corner of your screen. Typ
 
 ---
 
+## Start here: add your Anthropic API key
+
+**Scopos does nothing until you give it a key.** The whole app is a thin shell around one Anthropic API call: it screenshots your screen, sends the image plus your question to Claude, and turns the reply into on-screen steps. There is no Scopos server in the middle and no bundled account — the key is what pays for those calls, and it's yours.
+
+Without a key, the panel shows the API key row marked **Needed** and every question fails.
+
+### 1. Get a key
+
+Go to [console.anthropic.com](https://console.anthropic.com/settings/keys) → **API keys** → **Create Key**. Copy it — it starts with `sk-ant-` and is shown only once.
+
+You need a small amount of credit on the account (**Billing → Add credits**); a few dollars covers a long evaluation.
+
+> **Tip for shared or demo builds:** create a **Workspace** first (**Settings → Workspaces**), give it a hard **spend limit**, and create the key *inside* that workspace. The key then can't spend past that limit no matter what.
+
+### 2. Put it into Scopos
+
+1. Launch Scopos and press **`Alt+Space`** to open the panel.
+2. Open the **Assistant** tab in the sidebar.
+3. Under **Claude → API key**, click **`+ Add key`**.
+4. Paste the key into the field and click **Save** (or press Enter).
+
+The row flips from **Needed** to **Connected**, and the key shows as `••••••••`. That's it — ask your first question in the panel.
+
+Later you can click **Replace** to swap the key, or **Remove** to delete it.
+
+### 3. Where the key lives
+
+It's encrypted with your operating system's own credential store — Keychain on macOS, DPAPI on Windows, libsecret/kwallet on Linux — and written to `flicky-keys.json` in the app's user-data folder. It never goes anywhere except in the HTTPS request to Anthropic's API.
+
+### Troubleshooting
+
+| What you see | What it means |
+|---|---|
+| **Needed** badge, questions do nothing | No key saved yet — follow step 2 above. |
+| `Claude API key not configured` | Same thing: the key was removed or never saved. |
+| `Anthropic API error 401` | The key is wrong, was revoked, or you pasted it with extra spaces. Click **Replace** and paste it again. |
+| `Anthropic API error 400 ... credit balance` | The key is valid but the account (or its workspace) is out of credit or hit its spend limit. |
+
+---
+
 ## How it works
 
 - **Ask a question, get steps, not a wall of text.** Every answer comes back as an ordered list of actions — one instruction at a time in a floating step window, with the pointer flying to the element it means when Claude can see where that element is.
@@ -45,9 +85,21 @@ Releases are also produced automatically by GitHub Actions on every `v*` tag —
 
 ## Configuration
 
-You'll need an Anthropic API key. Add it in the panel under **Assistant** — it's stored locally with platform-appropriate encryption and never leaves your machine except in calls to Anthropic's API.
+The API key is the only required setting — see [Start here](#start-here-add-your-anthropic-api-key) above.
 
-Screen Recording permission is required (macOS prompts for it on first use; Windows and Linux don't need explicit consent) so the assistant can see what's on your screen.
+Screen Recording permission is also required (macOS prompts for it on first use; Windows and Linux don't need explicit consent) so the assistant can see what's on your screen.
+
+### Shipping a build with a key already inside
+
+For demos where the person trying the app shouldn't have to get their own key, a build can carry a fallback key. Set `ANTHROPIC_BUNDLED_KEY` when packaging:
+
+```bash
+ANTHROPIC_BUNDLED_KEY=sk-ant-... bun run package:win
+```
+
+The key is written to `build-resources/` (gitignored — it never enters the repository) and copied into the installer. A key entered in the panel always takes priority over it.
+
+> **Only bundle a key scoped to a workspace with a hard spend limit.** The value is obfuscated, not encrypted: anyone holding the installer can recover it. Hand such builds to people directly — don't attach them to a public release.
 
 ## License
 
