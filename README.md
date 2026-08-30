@@ -59,29 +59,30 @@ It's encrypted with your operating system's own credential store — Keychain on
 
 ## Running locally
 
-Requires [Bun](https://bun.sh) (or npm) and Node 20+.
+Requires Node 20+.
 
 ```bash
-bun install
-bun run dev
+npm install
+npm run dev
 ```
 
 That starts the TypeScript watcher for the main process and Vite for the renderer. Launch the Electron app from a separate terminal once the dev servers are up:
 
 ```bash
-bun run start
+npm run start
 ```
 
-## Building installers
+## Building the installer
+
+Windows is the only packaging target right now:
 
 ```bash
-bun run package          # current platform
-bun run package:win      # Windows .exe (NSIS)
-bun run package:mac      # macOS .dmg + .zip (universal)
-bun run package:linux    # AppImage + .deb
+npm run package:win
 ```
 
-Releases are also produced automatically by GitHub Actions on every `v*` tag — see [`.github/workflows/build.yml`](.github/workflows/build.yml).
+The NSIS installer lands in `release/Scopos Setup <version>.exe`. Releases are also produced automatically by GitHub Actions on every `v*` tag — see [`.github/workflows/build.yml`](.github/workflows/build.yml).
+
+> The app's own code is still cross-platform (macOS and Linux branches are intact throughout `src/`); only the build targets were narrowed. Re-adding `mac`/`linux` blocks to the `build` field in `package.json` brings those installers back.
 
 ## Configuration
 
@@ -94,7 +95,7 @@ Screen Recording permission is also required (macOS prompts for it on first use;
 For demos where the person trying the app shouldn't have to get their own key, a build can carry a fallback key. Set `ANTHROPIC_BUNDLED_KEY` when packaging:
 
 ```bash
-ANTHROPIC_BUNDLED_KEY=sk-ant-... bun run package:win
+ANTHROPIC_BUNDLED_KEY=sk-ant-... npm run package:win
 ```
 
 The key is written to `build-resources/` (gitignored — it never enters the repository) and copied into the installer. A key entered in the panel always takes priority over it.

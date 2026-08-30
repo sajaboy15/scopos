@@ -6,7 +6,6 @@ const JPEG_QUALITY = 80;
 
 /**
  * Capture all displays, returning JPEG screenshots with metadata.
- * Equivalent to CompanionScreenCaptureUtility.swift.
  */
 export async function captureAllDisplays(): Promise<ScreenCapture[]> {
   const displays = screen.getAllDisplays();
@@ -30,13 +29,11 @@ export async function captureAllDisplays(): Promise<ScreenCapture[]> {
     if (!source) continue;
 
     const thumbnail = source.thumbnail;
-    const size = thumbnail.getSize();
 
-    // On Windows/Linux with display scaling, the thumbnail is in physical
-    // pixels but display.bounds is in logical pixels. We need to produce an
-    // image whose pixel dimensions map 1:1 to the logical display bounds so
-    // that Claude's pixel coordinates translate directly to OS coordinates.
-    const scaleFactor = display.scaleFactor || 1;
+    // With display scaling the thumbnail is in physical pixels but
+    // display.bounds is in logical pixels. We need an image whose pixel
+    // dimensions map 1:1 to the logical display bounds so that Claude's
+    // pixel coordinates translate directly to OS coordinates.
     const logicalWidth = display.bounds.width;
     const logicalHeight = display.bounds.height;
 

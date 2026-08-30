@@ -3,28 +3,15 @@ import type { ApiKeyName } from '../../../shared/types';
 
 interface ProviderKeyProps {
   name: ApiKeyName;
-  providerLabel: string;
-  providerLogo: string;
-  providerLogoClass?: string;
   isSet: boolean;
   keyPlaceholder: string;
-  /** Hide the built-in provider pill (the caller is rendering its own switcher). */
-  hideProviderHeader?: boolean;
 }
 
 /**
- * Provider selector pill + API key row. Renders inline inside a .section
- * card; does not draw its own background.
+ * API key row. Renders inline inside a .section card; does not draw its
+ * own background.
  */
-export function ProviderKey({
-  name,
-  providerLabel,
-  providerLogo,
-  providerLogoClass,
-  isSet,
-  keyPlaceholder,
-  hideProviderHeader,
-}: ProviderKeyProps) {
+export function ProviderKey({ name, isSet, keyPlaceholder }: ProviderKeyProps) {
   const [editing, setEditing] = useState(false);
   const [value, setValue] = useState('');
 
@@ -47,17 +34,6 @@ export function ProviderKey({
 
   return (
     <>
-      {!hideProviderHeader && (
-        <div className="provider-header">
-          <div className="provider-pick">
-            <div className={`provider-logo ${providerLogoClass ?? ''}`}>{providerLogo}</div>
-            <span>{providerLabel}</span>
-            <span className="soon">more soon</span>
-            <span className="chev">▾</span>
-          </div>
-        </div>
-      )}
-
       <div className="label">API key</div>
       {isSet && !editing ? (
         <>

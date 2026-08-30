@@ -112,7 +112,7 @@ export function ChatsTab({ assistantState }: ChatsTabProps) {
       <div className="chat-log" ref={scrollRef}>
         {!hasAny && (
           <div className="chat-empty">
-            <div className="chat-empty-icon">F</div>
+            <div className="chat-empty-icon">S</div>
             <div className="chat-empty-t">Nothing asked yet</div>
             <div className="chat-empty-s">
               Open the system you&apos;re learning, then ask what to do — Scopos reads the screen and
@@ -181,13 +181,13 @@ function ChatPair({
       )}
       {assistant && (
         <div className="chat-turn assistant">
-          <div className="chat-avatar assistant">F</div>
+          <div className="chat-avatar assistant">S</div>
           <div className="chat-text">{assistant}</div>
         </div>
       )}
       {live && (
         <div className="chat-turn assistant">
-          <div className="chat-avatar assistant">F</div>
+          <div className="chat-avatar assistant">S</div>
           <div className="chat-text"><span className="caret" /></div>
         </div>
       )}

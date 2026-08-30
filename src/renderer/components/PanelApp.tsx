@@ -70,7 +70,7 @@ export function PanelApp() {
           <button className="nav-item quit" onClick={() => window.flicky.quit()}>
             <span className="label">Quit</span>
           </button>
-          <div className="sidebar-version">v0.1.0</div>
+          <div className="sidebar-version">v{settings.appVersion}</div>
         </div>
       </aside>
 

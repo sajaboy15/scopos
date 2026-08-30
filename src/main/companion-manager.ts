@@ -6,7 +6,6 @@ import { ContextManager } from './services/context-manager';
 import * as settingsStore from './services/settings-store';
 import * as keyStore from './services/key-store';
 import * as chatHistory from './services/chat-history-store';
-import * as analytics from './services/analytics';
 import type {
   AssistantState,
   FlickySettings,
@@ -63,9 +62,6 @@ export class CompanionManager {
     this.callbacks = callbacks;
     this.claude = new ClaudeAPI();
     this.context = new ContextManager();
-
-    analytics.initAnalytics('', 'https://us.i.posthog.com');
-    analytics.trackAppOpened();
   }
 
   // ── Settings ─────────────────────────────────────────────────────────
@@ -76,6 +72,7 @@ export class CompanionManager {
       ...stored,
       apiKeyStatus: keyStore.getKeyStatus(),
       encryptionAvailable: keyStore.isEncryptionAvailable(),
+      appVersion: app.getVersion(),
     };
   }
 
@@ -145,17 +142,6 @@ export class CompanionManager {
     } catch (err) {
       console.error('[Flicky] setLoginItemSettings failed:', err);
     }
-    this.emitSettings();
-  }
-
-  completeOnboarding(): void {
-    settingsStore.set('onboardingComplete', true);
-    this.emitSettings();
-  }
-
-  replayOnboarding(): void {
-    settingsStore.set('onboardingComplete', false);
-    analytics.trackOnboardingReplayed();
     this.emitSettings();
   }
 
@@ -274,7 +260,6 @@ export class CompanionManager {
     this.setTutorial(null);
     this.callbacks.onElementDetected(null);
 
-    analytics.trackUserMessageSent(question);
     this.setAssistantState('processing');
 
     try {
@@ -296,8 +281,6 @@ export class CompanionManager {
       // Null means this turn was superseded mid-flight.
       if (!result || !isCurrent()) return;
 
-      analytics.trackStepsReceived(result.steps.length);
-
       const transcript = result.steps.map((s) => `${s.step}. ${s.instruction}`).join('\n');
 
       await this.context.recordExchange(question, transcript, {
@@ -315,7 +298,6 @@ export class CompanionManager {
       if (!isCurrent()) return;
       const message = err instanceof Error ? err.message : String(err);
       console.error('Claude request failed:', err);
-      analytics.trackResponseError(message);
       this.callbacks.onError(message);
     } finally {
       if (isCurrent()) {
@@ -333,7 +315,6 @@ export class CompanionManager {
       this.stopTutorial();
       return;
     }
-    analytics.trackStepAdvanced(next);
     this.setTutorial({ steps: this.tutorial.steps, index: next });
   }
 
@@ -366,7 +347,6 @@ export class CompanionManager {
     // A step without a locatable target still shows its text; the arrow
     // simply stays put rather than pointing somewhere wrong.
     this.callbacks.onElementDetected(element);
-    if (element) analytics.trackElementPointed(element.label);
   }
 
   private setAssistantState(state: AssistantState): void {

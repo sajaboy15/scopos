@@ -136,10 +136,11 @@ export interface FlickySettings {
   streamWindowBounds: StreamWindowBounds | null;
 
   // Lifecycle
-  onboardingComplete: boolean;
   apiKeyStatus: ApiKeyStatus;
   /** false when OS safeStorage is unavailable (keys stored unencrypted). */
   encryptionAvailable: boolean;
+  /** App version, so the UI never drifts from what was actually shipped. */
+  appVersion: string;
 }
 
 export const DEFAULT_SETTINGS: FlickySettings = {
@@ -150,9 +151,9 @@ export const DEFAULT_SETTINGS: FlickySettings = {
   streamVisibility: 'responses',
   streamWindowBounds: null,
 
-  onboardingComplete: false,
   apiKeyStatus: { anthropic: false },
   encryptionAvailable: true,
+  appVersion: '',
 };
 
 // ── IPC Channels ───────────────────────────────────────────────────────
@@ -189,8 +190,6 @@ export const IPC = {
   REQUEST_PERMISSION: 'request-permission',
   OPEN_EXTERNAL: 'open-external',
   QUIT_APP: 'quit-app',
-  REPLAY_ONBOARDING: 'replay-onboarding',
-  COMPLETE_ONBOARDING: 'complete-onboarding',
   CLEAR_CONTEXT: 'clear-context',
   COMPACT_CONTEXT: 'compact-context',
   GET_MEMORY_STATS: 'get-memory-stats',

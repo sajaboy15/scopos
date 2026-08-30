@@ -78,8 +78,6 @@ const api = {
   // ── Lifecycle ──────────────────────────────────────────────────────
   openExternal: (url: string): void => ipcRenderer.send(IPC.OPEN_EXTERNAL, url),
   quit: (): void => ipcRenderer.send(IPC.QUIT_APP),
-  replayOnboarding: (): void => ipcRenderer.send(IPC.REPLAY_ONBOARDING),
-  completeOnboarding: (): void => ipcRenderer.send(IPC.COMPLETE_ONBOARDING),
 
   // ── Event listeners (Main → Renderer) ──────────────────────────────
   onAssistantStateChanged: (cb: (state: AssistantState) => void) => {

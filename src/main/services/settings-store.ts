@@ -16,8 +16,6 @@ export interface StoredSettings {
   stepsShortcut: string;
   streamVisibility: StreamVisibility;
   streamWindowBounds: StreamWindowBounds | null;
-
-  onboardingComplete: boolean;
 }
 
 const DEFAULTS: StoredSettings = {
@@ -27,8 +25,6 @@ const DEFAULTS: StoredSettings = {
   stepsShortcut: 'Alt+X',
   streamVisibility: 'responses',
   streamWindowBounds: null,
-
-  onboardingComplete: false,
 };
 
 function getFilePath(): string {

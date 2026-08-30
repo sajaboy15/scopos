@@ -19,11 +19,8 @@ export function AssistantTab({ settings }: AssistantTabProps) {
         <div className="section-title">Claude</div>
         <ProviderKey
           name="anthropic"
-          providerLabel="Anthropic"
-          providerLogo="A"
           isSet={settings.apiKeyStatus.anthropic}
           keyPlaceholder="sk-ant-..."
-          hideProviderHeader
         />
         <p className="section-hint">
           Stored locally with platform encryption. It only ever leaves your machine in calls to
